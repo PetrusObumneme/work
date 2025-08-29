@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prime Report</title>
+<style>
+  :root{
+    --accent: #e63946;
+    --accent-hover: #d62839;
+    --dark: #0f1724;
+    --muted: #6b7280;
+    --card: #ffffff;
+    --bg: #f5f7fb;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+  }
+  header{
+    background: var(--dark);
+    color: white;
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .bar{display:flex; justify-content:space-between; align-items:center; max-width:1100px; margin:auto;}
+  .brand h1{margin:0; font-size:22px; letter-spacing:1px;}
+  nav a{
+    color:white; 
+    text-decoration:none; 
+    margin-left:12px; 
+    padding:8px 12px; 
+    border-radius:8px; 
+    font-weight:500;
+    transition: 0.2s;
+  }
+  nav a.active, nav a:hover{background: rgba(255,255,255,0.2);}
+  main{max-width:1100px; margin:24px auto; padding:0 16px;}
+  .grid{display:grid; grid-template-columns:2fr 1fr; gap:24px;}
+  .card{
+    background:var(--card); 
+    border-radius:var(--radius); 
+    padding:18px; 
+    box-shadow:0 8px 24px rgba(0,0,0,0.08);
+    transition:0.2s;
+  }
+  .card:hover{box-shadow:0 12px 32px rgba(0,0,0,0.12);}
+  .cards{display:flex; flex-direction:column; gap:18px;}
+  .article{
+    display:flex; gap:14px; 
+    padding:14px; 
+    border-radius:12px; 
+    cursor:pointer; 
+    transition:0.2s;
+    background: linear-gradient(180deg, #fff,#fafafa);
+  }
+  .article:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  .thumb{width:140px; height:84px; background:#eee; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .thumb img{width:100%; height:100%; object-fit:cover;}
+  .meta h3{margin:0; font-size:18px;}
+  .meta p{margin:6px 0 0 0; font-size:14px; color:var(--muted);}
+  .tag{
+    display:inline-block; 
+    padding:4px 10px; 
+    border-radius:999px; 
+    font-size:12px; 
+    color:white; 
+    font-weight:700;
+    margin-bottom:4px;
+  }
+  aside{display:flex; flex-direction:column; gap:16px;}
+  .btn{
+    padding:10px 16px; 
+    border:none; 
+    border-radius:10px; 
+    background:var(--accent); 
+    color:white; 
+    cursor:pointer;
+    font-weight:600;
+    transition:0.2s;
+    text-decoration:none;
+    display:inline-block;
+  }
+
+  .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* space between logo and text */
+}
+
+.brand .logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+
+  .btn:hover{background: var(--accent-hover);}
+  input, textarea, select{width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; margin-top:6px; font-size:14px;}
+  #view-article img{margin-bottom:16px; border-radius:12px; max-height:350px; width:100%; object-fit:cover;}
+  #sidebarLatest div{padding:8px 6px; border-bottom:1px solid #eee; cursor:pointer; transition:0.2s;}
+  #sidebarLatest div:hover{background:#f2f2f2;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}.thumb{display:none;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+  <img src="edit.png" alt="Prime Report Logo" class="logo">
+  <h1>Prime Report</h1>
+</div>
+    <nav>
+      <a href="#" data-view="home" class="active" onclick="showView(event,'home')">Home</a>
+      <a href="#" data-view="tech" onclick="showView(event,'tech')">Tech</a>
+      <a href="#" data-view="sports" onclick="showView(event,'sports')">Sports</a>
+      <a href="#" data-view="adminLogin" onclick="showView(event,'adminLogin')">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="grid">
+  <div>
+    <!-- Home -->
+    <div class="card" id="view-home">
+      <h2>Home</h2>
+      <div id="homeList" class="cards"></div>
+    </div>
+    <!-- Tech -->
+    <div class="card" id="view-tech" style="display:none;">
+      <h2>Tech News</h2>
+      <div id="techList" class="cards"></div>
+    </div>
+    <!-- Sports -->
+    <div class="card" id="view-sports" style="display:none;">
+      <h2>Sports News</h2>
+      <div id="sportsList" class="cards"></div>
+    </div>
+    <!-- Admin Login -->
+    <div class="card" id="view-adminLogin" style="display:none;">
+      <h2>Admin Login</h2>
+      <input id="loginUser" placeholder="Username">
+      <input id="loginPass" type="password" placeholder="Password">
+      <button class="btn" onclick="attemptLogin()">Login</button>
+      <p id="loginMessage" style="color:red;"></p>
+    </div>
+    <!-- Admin Dashboard -->
+    <div class="card" id="view-adminDashboard" style="display:none;">
+      <h2>Admin Dashboard</h2>
+      <input id="newsTitle" placeholder="Title">
+      <input id="newsWhatsapp" placeholder="WhatsApp number (optional)">
+      <select id="newsCategory">
+        <option value="home">Home</option>
+        <option value="tech">Tech</option>
+        <option value="sports">Sports</option>
+      </select>
+      <textarea id="newsContent" rows="4" placeholder="Content"></textarea>
+      <input id="newsImage" placeholder="Image URL (optional)">
+      <button class="btn" onclick="postNews()">Post News</button>
+      <button class="btn" style="background:#444" onclick="logoutAdmin()">Logout</button>
+      <p id="postMessage" style="color:green;"></p>
+      <h3>Manage Articles</h3>
+      <div id="manageList"></div>
+    </div>
+    <!-- Single Article View -->
+    <div class="card" id="view-article" style="display:none;">
+      <button class="btn" onclick="backToList()">← Back</button>
+      <h2 id="articleTitle"></h2>
+      <div id="articleMeta" style="color:var(--muted); font-size:13px; margin-bottom:12px;"></div>
+      <img id="articleImage">
+      <p id="articleContent"></p>
+      <a id="articleWhatsapp" class="btn" target="_blank" style="display:none;">Chat on WhatsApp</a>
+    </div>
+  </div>
+
+  <aside>
+    <div class="card">
+      <h4>Quick Actions</h4>
+      <button class="btn" onclick="showView(null,'adminLogin')">Admin Login</button>
+      <button class="btn" style="background:#111" onclick="showView(null,'home')">View Home</button>
+    </div>
+    <div class="card">
+      <h4>Latest Headlines</h4>
+      <div id="sidebarLatest"></div>
+    </div>
+  </aside>
+</div>
+</main>
+
+<footer style="text-align:center; margin:20px; color:var(--muted);">
+  &copy; <span id="year"></span> Prime Report
+</footer>
+
+<script>
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "1234";
+let articles = JSON.parse(localStorage.getItem("prime_articles_v1")) || [];
+const homeList = document.getElementById("homeList");
+const techList = document.getElementById("techList");
+const sportsList = document.getElementById("sportsList");
+const sidebarLatest = document.getElementById("sidebarLatest");
+const manageList = document.getElementById("manageList");
+document.getElementById("year").innerText = new Date().getFullYear();
+
+function showView(evt, viewId){
+  document.querySelectorAll("nav a").forEach(a=>a.classList.remove("active"));
+  if(evt && evt.currentTarget) evt.currentTarget.classList.add("active");
+  ['view-home','view-tech','view-sports','view-adminLogin','view-adminDashboard','view-article'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('view-' + viewId).style.display='block';
+  if(viewId==='adminDashboard') renderManage();
+}
+
+function formatDate(ts){ return new Date(ts).toLocaleString(); }
+
+function makeArticleNode(a){
+  const wrapper = document.createElement('div'); 
+  wrapper.className='article'; 
+  wrapper.onclick = ()=>openArticle(a.id);
+
+  const thumb = document.createElement('div'); 
+  thumb.className='thumb';
+  if(a.image){ const img=document.createElement('img'); img.src=a.image; thumb.appendChild(img);}
+  else{ thumb.textContent='No Image'; }
+
+  const meta = document.createElement('div'); 
+  meta.className='meta';
+  const title=document.createElement('h3'); title.textContent=a.title;
+  const p=document.createElement('p'); p.textContent=a.content.length>120?a.content.slice(0,120)+'...':a.content;
+
+  const tag=document.createElement('div'); 
+  tag.className='tag'; 
+  tag.textContent=a.category.toUpperCase();
+  if(a.category==='tech') tag.style.background='#0ea5e9';
+  else if(a.category==='sports') tag.style.background='#f59e0b';
+
+  meta.appendChild(tag); 
+  meta.appendChild(title); 
+  meta.appendChild(p);
+
+  // WhatsApp button in list view
+  if(a.whatsapp){
+    const waBtn = document.createElement('a');
+    waBtn.href = `https://wa.me/${a.whatsapp.replace(/\D/g,'')}`;
+    waBtn.target = '_blank';
+    waBtn.className = 'btn';
+    waBtn.textContent = 'contact on WhatsApp for enquires';
+    meta.appendChild(waBtn);
+  }
+
+  wrapper.appendChild(thumb); 
+  wrapper.appendChild(meta);
+  return wrapper;
+}
+
+function renderAll(){
+  homeList.innerHTML=''; techList.innerHTML=''; sportsList.innerHTML=''; sidebarLatest.innerHTML='';
+  const sorted=[...articles].sort((a,b)=>b.createdAt-a.createdAt);
+  sorted.forEach(a=>homeList.appendChild(makeArticleNode(a)));
+  sorted.filter(a=>a.category==='tech').forEach(a=>techList.appendChild(makeArticleNode(a)));
+  sorted.filter(a=>a.category==='sports').forEach(a=>sportsList.appendChild(makeArticleNode(a)));
+  sorted.slice(0,5).forEach(a=>{
+    const el=document.createElement('div'); el.style.fontSize='14px';
+    el.innerHTML=`<strong>${a.title}</strong><div style="font-size:13px;color:var(--muted)">${formatDate(a.createdAt)}</div>`;
+    el.onclick=()=>openArticle(a.id);
+    sidebarLatest.appendChild(el);
+  });
+}
+
+function attemptLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if(u===ADMIN_USER && p===ADMIN_PASS){showView(null,'adminDashboard'); document.getElementById('loginMessage').textContent='';}
+  else{document.getElementById('loginMessage').textContent='Invalid credentials';}
+}
+
+function logoutAdmin(){showView(null,'home');}
+
+function postNews(){
+  const title=document.getElementById('newsTitle').value.trim();
+  const whatsapp=document.getElementById('newsWhatsapp').value.trim();
+  const category=document.getElementById('newsCategory').value;
+  const content=document.getElementById('newsContent').value.trim();
+  const image=document.getElementById('newsImage').value.trim();
+  if(!title||!content){document.getElementById('postMessage').textContent='Title and content required'; return;}
+  const news={id:Date.now(),title,category,content,image,whatsapp,createdAt:Date.now()};
+  articles.push(news); localStorage.setItem("prime_articles_v1",JSON.stringify(articles));
+  document.getElementById('postMessage').textContent='News posted!';
+  renderAll(); renderManage();
+  document.getElementById('newsTitle').value=''; document.getElementById('newsContent').value=''; document.getElementById('newsImage').value=''; document.getElementById('newsWhatsapp').value='';
+}
+
+function renderManage(){
+  manageList.innerHTML='';
+  articles.sort((a,b)=>b.createdAt-a.createdAt).forEach(a=>{
+    const div=document.createElement('div'); div.style.display='flex'; div.style.justifyContent='space-between'; div.style.alignItems='center';
+    div.style.borderBottom='1px solid #eee'; div.style.padding='6px 0';
+    const left=document.createElement('div'); left.textContent=`[${a.category}] ${a.title}`;
+    const del=document.createElement('button'); del.textContent='Delete'; del.className='btn'; del.style.background='#ef4444';
+    del.onclick=()=>{articles=articles.filter(n=>n.id!==a.id); localStorage.setItem("prime_articles_v1",JSON.stringify(articles)); renderAll(); renderManage();};
+    div.appendChild(left); div.appendChild(del); manageList.appendChild(div);
+  });
+}
+
+function openArticle(id){
+  const a=articles.find(n=>n.id===id); if(!a)return;
+  document.getElementById('articleTitle').textContent=a.title;
+  document.getElementById('articleMeta').textContent=`${a.category.toUpperCase()} • ${formatDate(a.createdAt)}`;
+  document.getElementById('articleContent').textContent=a.content;
+  document.getElementById('articleImage').src=a.image||'';
+  const waLink = document.getElementById('articleWhatsapp');
+  if(a.whatsapp){ waLink.style.display='inline-block'; waLink.href=`https://wa.me/${a.whatsapp.replace(/\D/g,'')}`; }
+  else{ waLink.style.display='none'; }
+  ['view-home','view-tech','view-sports','view-adminLogin','view-adminDashboard'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('view-article').style.display='block';
+}
+
+function backToList(){showView(null,'home');}
+
+renderAll();
+</script>
+
+</body>
+</html>
